@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BISINDO — Pengenalan Bahasa Isyarat</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=deploy1" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤟</text></svg>" />
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">
+      <span class="brand-emoji">🤟</span>
+      <span class="brand-text">
+        <strong>BISINDO</strong>
+        <span>Pengenalan Bahasa Isyarat</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a href="/" class="nav-link active" aria-current="page">Beranda</a>
+      <a href="/panduan-gerakan" class="nav-link">Panduan Gerakan</a>
+    </nav>
+
+    <div class="conn">
+      <span class="status-dot" id="wsDot"></span>
+      <span class="conn-label" id="wsLabel">Menghubungkan…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ MAIN ═════════════════════════════════════════════════════ -->
+<main class="page">
+
+  <div class="workspace">
+
+    <!-- ── KIRI: KAMERA ── -->
+    <section class="card camera-card">
+      <div class="card-head">
+        <h2 class="card-title">Kamera Webcam</h2>
+        <span class="chip" id="camChip">Kamera nonaktif</span>
+      </div>
+
+      <div class="video-wrapper is-off" id="videoWrapper">
+        <video id="videoEl" autoplay playsinline muted></video>
+        <canvas id="landmarkCanvas" class="is-hidden"></canvas>
+
+        <div class="video-placeholder" id="videoMsg">
+          <span class="ph-icon">🎥</span>
+          <p class="ph-title">Kamera belum aktif</p>
+          <p class="ph-text">Tekan <strong>Mulai Kamera</strong> untuk memulai</p>
+        </div>
+      </div>
+
+      <div class="cam-controls">
+        <button class="btn btn-primary" id="btnStart">▶ Mulai Kamera</button>
+        <button class="btn btn-danger hidden" id="btnStop">■ Berhenti</button>
+        <button class="btn btn-secondary" id="btnReset" title="Reset buffer prediksi">↺ Reset</button>
+      </div>
+
+      <div class="cam-status-row">
+        <span class="cam-status"><span class="dot dot-idle" id="camDot"></span><span id="camState">Kamera nonaktif</span></span>
+        <span class="cam-status"><span class="status-dot" id="wsDotSmall"></span><span id="serverState">Menghubungkan…</span></span>
+      </div>
+
+      <p class="cam-hint">Hadapkan wajah dan tangan ke kamera, lalu lakukan gerakan BISINDO dengan tenang.</p>
+
+      <!-- Pemberitahuan privasi -->
+      <div class="privacy-note" role="note">
+        <span class="privacy-icon" aria-hidden="true">🔒</span>
+        <p>
+          Kamera hanya aktif setelah Anda menekan <strong>Mulai Kamera</strong>.
+          Gambar kamera dikirim ke server untuk diproses menjadi titik tangan,
+          wajah, dan bahu, lalu diubah menjadi prediksi gerakan.
+          Gambar <strong>tidak disimpan</strong> dan tidak dipakai untuk hal lain.
+          Menutup atau memuat ulang halaman menghentikan pengiriman.
+        </p>
+      </div>
+
+      <!-- Mode debug (tidak tampil secara default) -->
+      <div class="debug">
+        <button class="debug-toggle" id="btnToggleDebug" type="button" aria-expanded="false" aria-controls="debugBody">
+          <span class="debug-caret" id="debugCaret">▸</span> Mode debug
+        </button>
+        <div class="debug-body" id="debugBody" hidden>
+          <div class="diag-grid">
+            <div class="diag-item">
+              <span class="diag-key">State</span>
+              <span class="diag-val state-badge state-idle" id="diagState">IDLE</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-key">Tangan kiri</span>
+              <span class="diag-val" id="diagLH">—</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-key">Tangan kanan</span>
+              <span class="diag-val" id="diagRH">—</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-key">Pose</span>
+              <span class="diag-val" id="diagPose">—</span>
+            </div>
+          </div>
+
+          <div class="buffer-section">
+            <div class="buffer-label">
+              <span>Frame terkumpul</span>
+              <span id="bufCount">0 frame</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <p class="diag-reason" id="diagReason">Menunggu gerakan tangan…</p>
+          </div>
+
+          <div class="top5-section">
+            <h3 class="section-title">5 Prediksi teratas</h3>
+            <div id="top5List" class="top5-list">
+              <p class="top5-empty">Belum ada prediksi</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── KANAN: HASIL ── -->
+    <section class="card result-card">
+      <div class="card-head">
+        <h2 class="card-title">Hasil Pengenalan</h2>
+        <div class="tts-toggle">
+          <label class="toggle-switch" title="Aktifkan atau matikan suara">
+            <input type="checkbox" id="ttsEnabled" checked />
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="tts-label">🔊 Suara</span>
+        </div>
+      </div>
+
+      <div class="prediction-display">
+        <span class="pred-caption">Kosakata terdeteksi</span>
+        <div class="pred-word waiting" id="predWord">—</div>
+        <div class="pred-conf">
+          <span class="pred-conf-value" id="predConf">—</span>
+          <span class="pred-conf-label">confidence</span>
+        </div>
+        <p class="pred-hint" id="predHint">Tekan Mulai Kamera, lalu lakukan gerakan BISINDO.</p>
+      </div>
+
+      <div class="history-section">
+        <div class="history-head">
+          <h3 class="section-title">Riwayat Pengenalan</h3>
+          <button class="btn-text" id="btnClearHistory">Hapus</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <p class="empty-msg">Belum ada riwayat</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<!-- ═══════════════ FOOTER ═══════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <p>BISINDO Recognition &bull; Pengenalan Bahasa Isyarat Indonesia secara real-time</p>
+  <p class="footer-note">
+    Data kamera diproses di server untuk pengenalan gerakan dan tidak disimpan.
+  </p>
+</footer>
+
+<!-- Audio TTS -->
+<audio id="ttsAudio" preload="none"></audio>
+
+  <script src="/static/js/app.js?v=deploy1"></script>
+</body>
+</html>

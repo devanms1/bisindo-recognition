@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Gerakan — BISINDO</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=deploy1" />
+  <link rel="stylesheet" href="/static/css/panduan.css?v=deploy1" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤟</text></svg>" />
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">
+      <span class="brand-emoji">🤟</span>
+      <span class="brand-text">
+        <strong>BISINDO</strong>
+        <span>Pengenalan Bahasa Isyarat</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a href="/" class="nav-link">Beranda</a>
+      <a href="/panduan-gerakan" class="nav-link active" aria-current="page">Panduan Gerakan</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ── Judul halaman ── -->
+  <div class="page-head">
+    <h1>Panduan Gerakan BISINDO</h1>
+    <p>Pelajari 40 kosakata BISINDO dari video contoh sebelum mencoba kamera webcam.</p>
+    <div class="page-badges">
+      <span class="page-badge">{{ num_classes }} Kosakata</span>
+      <span class="page-badge">Video Contoh</span>
+    </div>
+  </div>
+
+  <div class="panduan-layout">
+
+    <!-- ── KIRI: daftar kosakata ── -->
+    <aside class="card kata-panel">
+      <div class="kata-panel-head">
+        <h2 class="card-title">Daftar Kosakata</h2>
+        <input type="search" id="searchKata" class="search-input" placeholder="🔍 Cari kosakata…" autocomplete="off" aria-label="Cari kosakata" />
+        <p class="kata-summary">
+          <span id="psTotal">0</span> kosakata
+        </p>
+      </div>
+      <ul class="kata-list" id="kataList">
+        <!-- Diisi oleh JS -->
+      </ul>
+    </aside>
+
+    <!-- ── KANAN: player video ── -->
+    <section class="panduan-content">
+
+      <div class="empty-state" id="emptyState">
+        <span class="empty-icon">👈</span>
+        <p>Pilih kosakata dari daftar untuk melihat video gerakan</p>
+      </div>
+
+      <div class="player-section hidden" id="playerSection">
+
+        <div class="card player-card">
+          <div class="player-header">
+            <h2 class="player-kata" id="playerKata">—</h2>
+            <div class="player-meta">
+              <span id="playerFileInfo">—</span>
+              <span class="meta-sep">•</span>
+              <span id="playerCountInfo">—</span>
+            </div>
+          </div>
+
+          <div class="video-wrap">
+            <video id="videoPlayer" controls playsinline preload="metadata">
+              <source id="videoSrc" src="" type="video/mp4" />
+              Browser Anda tidak mendukung pemutaran video.
+            </video>
+            <div class="video-loading hidden" id="videoLoading">
+              <div class="spinner"></div>
+              <span>Memuat video…</span>
+            </div>
+          </div>
+
+          <div class="video-controls">
+            <div class="ctrl-group">
+              <button class="btn btn-secondary" id="btnPrevVid" title="Video sebelumnya">⏮ Sebelumnya</button>
+              <button class="btn btn-primary" id="btnPlayPause" title="Putar atau hentikan video">▶ Putar</button>
+              <button class="btn btn-secondary" id="btnNextVid" title="Video berikutnya">Berikutnya ⏭</button>
+            </div>
+            <div class="ctrl-group">
+              <span class="ctrl-label">Kecepatan</span>
+              <div class="speed-btns">
+                <button class="speed-btn" type="button" data-speed="0.5">0.5×</button>
+                <button class="speed-btn" type="button" data-speed="0.75">0.75×</button>
+                <button class="speed-btn active" type="button" data-speed="1">1×</button>
+              </div>
+              <label class="loop-label ctrl-label">
+                <input type="checkbox" id="loopCheck" /> Ulang
+              </label>
+            </div>
+          </div>
+
+          <div class="thumb-nav">
+            <p class="thumb-label">Contoh video tersedia</p>
+            <div class="thumb-list" id="thumbList">
+              <!-- Diisi JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="card test-action-card">
+          <h3>🎥 Coba dengan Kamera</h3>
+          <p>Buka kamera webcam dan lakukan gerakan <strong id="testKataLabel">—</strong>.</p>
+          <button class="btn btn-primary" id="btnUjiGerakan">🎥 Buka Kamera</button>
+        </div>
+
+      </div><!-- /player-section -->
+    </section>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <p>BISINDO Recognition &bull; Pengenalan Bahasa Isyarat Indonesia secara real-time</p>
+</footer>
+
+<script src="/static/js/panduan.js?v=deploy1"></script>
+</body>
+</html>

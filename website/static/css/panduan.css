@@ -1,0 +1,403 @@
+/* ═══════════════════════════════════════════════════════════════
+   panduan.css — Halaman Panduan Gerakan BISINDO
+   Melengkapi style.css (variabel & komponen dasar)
+═══════════════════════════════════════════════════════════════ */
+
+/* ─── Judul halaman ────────────────────────────────────────── */
+.page-head {
+  background: linear-gradient(135deg, #132747 0%, #16233a 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.page-head h1 {
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.page-head p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 70ch;
+}
+
+.page-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+}
+
+.page-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #bfdbfe;
+  background: rgba(37, 99, 235, 0.16);
+  border: 1px solid #2f5c96;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+}
+
+/* ─── Layout dua kolom ─────────────────────────────────────── */
+.panduan-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+
+/* ─── Panel daftar kosakata ────────────────────────────────── */
+.kata-panel {
+  padding: 0.95rem 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 104px);
+  overflow: hidden;
+}
+
+.kata-panel-head {
+  padding: 0 1rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.kata-panel-head .card-title { margin-bottom: 0.6rem; }
+
+.search-input {
+  width: 100%;
+  padding: 0.52rem 0.75rem;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-family: inherit;
+}
+.search-input::placeholder { color: #6b7f99; }
+.search-input:focus { outline: none; border-color: var(--blue); }
+
+.kata-summary {
+  margin-top: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.ps-done  { color: var(--success); }
+.ps-retry { color: var(--warning); }
+
+/* ─── Daftar kata ──────────────────────────────────────────── */
+.kata-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  padding: 0.35rem 0;
+}
+
+.kata-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background var(--transition), border-color var(--transition);
+}
+.kata-item:hover  { background: rgba(59, 130, 246, 0.1); }
+.kata-item.active { background: rgba(37, 99, 235, 0.2); border-left-color: var(--blue); }
+.kata-item.hidden { display: none; }
+
+.kata-status { width: 1.1rem; text-align: center; font-size: 0.78rem; flex-shrink: 0; }
+.kata-name   { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kata-count {
+  font-size: 0.7rem;
+  color: var(--muted);
+  background: var(--card2);
+  border: 1px solid var(--border);
+  padding: 0.05rem 0.42rem;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+
+/* ─── Konten kanan ─────────────────────────────────────────── */
+.panduan-content { min-width: 0; display: flex; flex-direction: column; gap: 1.1rem; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: 340px;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.empty-icon { font-size: 2.5rem; }
+.empty-state p { font-size: 0.92rem; }
+
+.player-section { display: flex; flex-direction: column; gap: 1.1rem; }
+.player-section.hidden { display: none; }
+
+.player-card { padding: 1.1rem 1.2rem; }
+
+.player-header { margin-bottom: 0.8rem; }
+
+.player-kata {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 800;
+  margin-bottom: 0.2rem;
+}
+
+.player-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.meta-sep { color: #3d5372; }
+
+/* ─── Pemutar video ────────────────────────────────────────── */
+.video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #060b14;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
+
+.video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #060b14;
+}
+
+.video-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  background: rgba(6, 11, 20, 0.75);
+  color: #cbd5e1;
+  font-size: 0.82rem;
+}
+.video-loading.hidden { display: none; }
+
+.spinner {
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Kontrol pemutar ──────────────────────────────────────── */
+.video-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1rem;
+}
+
+.ctrl-group { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.ctrl-label { font-size: 0.78rem; color: var(--muted); }
+
+.loop-label { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.loop-label input { width: 15px; height: 15px; accent-color: var(--blue); cursor: pointer; }
+
+.speed-btns { display: flex; gap: 0.25rem; }
+
+.speed-btn {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.78rem;
+  font-family: inherit;
+  font-weight: 600;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.speed-btn:hover  { border-color: var(--blue); color: var(--text); }
+.speed-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* ─── Thumbnail contoh video ───────────────────────────────── */
+.thumb-nav { margin-top: 0.95rem; }
+
+.thumb-label { font-size: 0.76rem; color: var(--muted); margin-bottom: 0.45rem; }
+
+.thumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.thumb-btn {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.thumb-btn:hover  { border-color: var(--blue); color: var(--text); }
+.thumb-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* ─── Kartu aksi & status ──────────────────────────────────── */
+.test-action-card h3,
+.test-status-card h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 0.35rem;
+}
+
+.test-action-card p,
+.test-status-card p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+}
+
+.test-action-card .btn { min-height: 2.65rem; }
+
+.status-display { margin-bottom: 0.8rem; }
+
+.status-badge {
+  display: inline-block;
+  padding: 0.28rem 0.85rem;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.status-belum { background: #334155; color: #cbd5e1; }
+.status-benar { background: #065f46; color: #a7f3d0; }
+.status-salah { background: #7f1d1d; color: #fecaca; }
+.status-ulang { background: #78350f; color: #fde68a; }
+
+.status-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.btn-status {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.83rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.btn-benar { background: #065f46; color: #a7f3d0; }
+.btn-benar:hover { background: #047857; }
+.btn-salah { background: #7f1d1d; color: #fecaca; }
+.btn-salah:hover { background: #991b1b; }
+.btn-ulang { background: #78350f; color: #fde68a; }
+.btn-ulang:hover { background: #92400e; }
+.btn-reset { background: var(--card2); color: var(--muted); border-color: var(--border); }
+.btn-reset:hover { border-color: var(--muted); }
+
+.status-note {
+  font-size: 0.72rem !important;
+  font-style: italic;
+  color: #7c8ca3 !important;
+  margin: 0 !important;
+}
+
+/* ─── Progres keseluruhan ──────────────────────────────────── */
+.progress-panel { padding: 1.1rem 1.2rem; }
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.progress-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+.progress-overall-bar {
+  height: 10px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 0.7rem;
+}
+
+.progress-overall-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #065f46, var(--success));
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+.progress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  font-size: 0.82rem;
+}
+.legend-belum { color: #9ca3af; }
+.legend-benar { color: var(--success); }
+.legend-salah { color: #f87171; }
+.legend-ulang { color: var(--warning); }
+.legend-item strong { font-weight: 700; }
+
+/* ─── Responsif ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .panduan-layout { grid-template-columns: minmax(0, 1fr); }
+
+  .kata-panel {
+    position: static;
+    max-height: none;
+    padding-bottom: 0.5rem;
+  }
+
+  .kata-list { max-height: 300px; }
+
+  .empty-state { min-height: 220px; }
+}
+
+@media (max-width: 600px) {
+  .page-head { padding: 1.1rem 1rem; }
+  .video-controls { flex-direction: column; align-items: stretch; }
+  .ctrl-group { justify-content: space-between; }
+  .ctrl-group:first-child .btn { flex: 1; }
+  .thumb-list { max-height: 96px; }
+  .progress-head .btn { flex: 1 1 auto; }
+}

@@ -1,0 +1,46 @@
+# =============================================================================
+# Render Blueprint — BISINDO Recognition
+# =============================================================================
+# Cara pakai:
+#   1. Hubungkan repository GitHub yang berisi isi folder ini ke Render.
+#   2. Render membaca berkas ini (New > Blueprint) atau buat Web Service
+#      manual dengan runtime Docker, lalu pilih Dockerfile yang sama.
+#   3. URL publik dibuat oleh Render setelah deploy selesai.
+#
+# Catatan:
+#   - Tidak ada layanan berbayar yang diaktifkan di sini (plan: free).
+#   - Tidak ada nilai rahasia di berkas ini. BISINDO_INFO_TOKEN dibuat
+#     manual di dashboard (sync: false).
+# =============================================================================
+services:
+  - type: web
+    name: bisindo-recognition
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Segmentasi gerakan dimatikan sesuai konfigurasi final.
+      - key: BISINDO_SEGMENTASI
+        value: "0"
+      # Ambang confidence sama dengan aplikasi lokal.
+      - key: BISINDO_THRESHOLD
+        value: "0.80"
+      # Landmark wajah tetap digambar (tampilan saja).
+      - key: BISINDO_FACE_VIZ
+        value: "1"
+      # Batas sesi webcam bersamaan pada RAM 512 MB.
+      - key: BISINDO_MAX_SESSIONS
+        value: "2"
+      # Batas ukuran satu frame setelah decode.
+      - key: BISINDO_MAX_FRAME_KB
+        value: "700"
+      # Cache audio TTS di disk sementara container.
+      - key: TTS_CACHE_DIR
+        value: /tmp/bisindo_tts
+      # Endpoint diagnostik tetap tertutup bila token ini kosong.
+      - key: BISINDO_INFO_TOKEN
+        sync: false

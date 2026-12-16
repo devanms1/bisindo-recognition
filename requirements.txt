@@ -1,0 +1,48 @@
+# =============================================================================
+# BISINDO Recognition — dependensi deployment (Linux x86_64, Python 3.11)
+# =============================================================================
+# Versi paket utama mengikuti venv lokal (Windows, Python 3.11.9). Versi
+# helper MediaPipe (absl-py, attrs, flatbuffers, matplotlib) dipin ke versi
+# yang tersedia untuk Linux cp311 dan cocok dengan numpy 1.26.4. Semua versi
+# dicek ketersediaan wheel Linux (manylinux x86_64, cp311/abi3/any) di PyPI.
+#
+# Catatan penting:
+#  - tensorflow-cpu dipakai di Linux (bukan tensorflow) agar tidak menarik
+#    paket CUDA NVIDIA yang besar dan tidak terpakai.
+#  - keras 2.15.0 harus sama dengan tensorflow 2.15.0 (format file model.h5).
+#  - numpy harus < 2 (batas tensorflow 2.15 dan mediapipe).
+#  - mediapipe 0.10.14 (versi lokal) SUDAH TIDAK ADA di PyPI. Versi pengganti
+#    yang dipakai: 0.10.21. Uji paritas fitur: vektor 96 fitur identik
+#    (selisih 0.0) dengan versi lokal pada 12 frame video contoh.
+#  - mediapipe dipasang dengan --no-deps (lihat Dockerfile) agar jax, jaxlib,
+#    sentencepiece, dan sounddevice tidak ikut. Import mp.solutions.holistic
+#    sudah diuji hanya membutuhkan paket yang ada di daftar ini.
+# =============================================================================
+
+# --- Web framework ---
+fastapi==0.163.1
+uvicorn[standard]==0.54.0
+jinja2==3.1.6
+python-multipart==0.0.33
+
+# --- Machine learning ---
+tensorflow-cpu==2.15.0
+keras==2.15.0
+numpy==1.26.4
+scikit-learn==1.9.1
+h5py==3.16.0
+protobuf==4.25.9
+
+# --- MediaPipe (dipasang terpisah dengan --no-deps di Dockerfile) ---
+mediapipe==0.10.21
+# Dependensi mediapipe yang benar-benar dipakai:
+matplotlib==3.9.2
+absl-py==2.1.0
+attrs==24.2.0
+flatbuffers==24.3.25
+
+# --- Pengolahan gambar ---
+opencv-contrib-python==4.10.0.84
+
+# --- Text-to-Speech ---
+edge-tts==7.3.1

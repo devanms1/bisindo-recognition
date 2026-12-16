@@ -1,0 +1,16 @@
+# Berkas yang tidak perlu masuk image
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.log
+.git/
+.gitignore
+deployment_audit.md
+final_predeploy_audit.md
+README.md
+render.yaml
+Dockerfile
+.dockerignore
+uji_webcam/
+tmp/
