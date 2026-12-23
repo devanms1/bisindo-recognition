@@ -1,0 +1,129 @@
+# =============================================================================
+# Workflow ini HANYA menguji bahwa image Docker dapat dibangun dan aplikasi
+# dapat dijalankan di dalam container.
+#
+# TIDAK melakukan publikasi image.
+# TIDAK login ke registry apa pun.
+# TIDAK melakukan deployment ke layanan hosting.
+#
+# Bukti pembatas:
+#   - permissions: contents: read  (tanpa akses paket/registry)
+#   - tidak ada langkah `docker push`, `docker login`, atau perintah cloud
+#   - image hanya diberi tag lokal `bisindo-ci:local` dan tidak pernah didorong
+# =============================================================================
+
+name: Docker build check (uji build, tanpa deploy)
+
+on:
+  push:
+    branches:
+      - persiapan-render
+    paths:
+      - 'Dockerfile'
+      - 'requirements.txt'
+      - 'app.py'
+      - 'models/**'
+      - 'website/**'
+      - '.github/workflows/docker-build-check.yml'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: docker build + uji jalan singkat
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Info lingkungan
+        run: |
+          echo "repo    : ${{ github.repository }}"
+          echo "branch  : ${{ github.ref_name }}"
+          echo "commit  : ${{ github.sha }}"
+          echo "docker  : $(docker --version)"
+          echo "--- Berkas yang membentuk image ---"
+          ls -la app.py requirements.txt Dockerfile
+          ls -la models
+          du -sh website media
+
+      - name: Build image (tag lokal, tanpa registry)
+        run: |
+          set -o pipefail
+          docker build --progress=plain -t bisindo-ci:local .
+          docker images bisindo-ci:local
+
+      - name: Uji jalan singkat + health check di runner
+        run: |
+          set -e
+          docker run -d --name bisindo-ci \
+            -p 8000:8000 \
+            -e PORT=8000 \
+            -e BISINDO_SEGMENTASI=0 \
+            -e BISINDO_MAX_SESSIONS=2 \
+            -e BISINDO_MAX_FRAME_KB=700 \
+            -e TTS_CACHE_DIR=/tmp/bisindo_tts \
+            bisindo-ci:local
+
+          echo "Menunggu aplikasi siap (maks 180 detik)..."
+          ok=0
+          for i in $(seq 1 60); do
+            sleep 3
+            if curl -fsS http://127.0.0.1:8000/health -o /tmp/health.json; then
+              ok=1
+              break
+            fi
+          done
+
+          echo "--- Status container ---"
+          docker ps -a --filter name=bisindo-ci || true
+          echo "--- Log container (50 baris terakhir) ---"
+          docker logs bisindo-ci 2>&1 | tail -50 || true
+
+          if [ "$ok" != "1" ]; then
+            echo "GAGAL: /health tidak merespons dalam batas waktu"
+            exit 1
+          fi
+
+          echo "--- Isi /health ---"
+          cat /tmp/health.json
+          echo
+
+          python3 -c "import json;d=json.load(open('/tmp/health.json'));assert d.get('status')=='ok',d;assert d.get('classes')==40,d;assert d.get('segmentation') is False,d;print('health valid:',d)"
+
+      - name: Uji endpoint halaman
+        run: |
+          set -e
+          for path in / /panduan-gerakan /classes /api/video-manifest; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$path")
+            echo "$path -> HTTP $code (harus 200)"
+            test "$code" = "200"
+          done
+          for path in /evaluasi /analisis /uji/model-info; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$path")
+            echo "$path -> HTTP $code (harus 404)"
+            test "$code" = "404"
+          done
+
+      - name: Ringkasan
+        if: always()
+        run: |
+          echo "=== Ringkasan ==="
+          echo "Workflow ini TIDAK menerbitkan image dan TIDAK melakukan deploy."
+          docker images bisindo-ci:local || true
+
+      - name: Bersihkan container
+        if: always()
+        run: |
+          docker rm -f bisindo-ci || true

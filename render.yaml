@@ -8,15 +8,18 @@
 #   3. URL publik dibuat oleh Render setelah deploy selesai.
 #
 # Catatan:
-#   - Tidak ada layanan berbayar yang diaktifkan di sini (plan: free).
+#   - Paket: STARTER (2 GB RAM). Diukur pada mesin uji: 466 MB saat diam dan
+#     660 MB saat 4 klien webcam aktif -> plan free (512 MB) berisiko OOM.
 #   - Tidak ada nilai rahasia di berkas ini. BISINDO_INFO_TOKEN dibuat
 #     manual di dashboard (sync: false).
+#   - Model A: models/model.h5 sha256 290233ec1de27d91cb8a1c08,
+#     scaler.pkl f942511ad59563ed2ac2406e, class_names.pkl 83f57212...
 # =============================================================================
 services:
   - type: web
     name: bisindo-recognition
     runtime: docker
-    plan: free
+    plan: starter
     region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
@@ -32,7 +35,8 @@ services:
       # Landmark wajah tetap digambar (tampilan saja).
       - key: BISINDO_FACE_VIZ
         value: "1"
-      # Batas sesi webcam bersamaan pada RAM 512 MB.
+      # Batas sesi webcam bersamaan. SEMENTARA 2 sampai pengujian kapasitas
+      # server Render (2 GB) selesai. Naikkan ke 4 hanya setelah terukur.
       - key: BISINDO_MAX_SESSIONS
         value: "2"
       # Batas ukuran satu frame setelah decode.

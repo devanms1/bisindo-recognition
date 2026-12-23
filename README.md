@@ -82,7 +82,36 @@ docker run --rm -p 8000:8000 -e PORT=8000 -e BISINDO_SEGMENTASI=0 bisindo
 4. Health check path: `/health`.
 5. Setelah deploy selesai, Render memberi URL publik `https://<nama>.onrender.com`.
 
-Tidak ada layanan berbayar yang diaktifkan oleh berkas konfigurasi ini.
+Berkas `render.yaml` menggunakan paket **Starter (2 GB RAM)**, bukan Free.
+Alasannya ada di bagian 8 (pengukuran RAM).
+
+---
+
+## 4b. Keputusan deployment yang berlaku
+
+| Butir | Keputusan |
+|---|---|
+| Paket Render | **Starter, 2 GB RAM** |
+| Region | `singapore` |
+| Runtime | Docker (`dockerfilePath: ./Dockerfile`) |
+| Health check | `/health` |
+| Segmentasi gerakan | **nonaktif** (`BISINDO_SEGMENTASI=0`) |
+| Sesi webcam bersamaan | `2` — **sementara**, menunggu uji kapasitas di Render |
+| Cakupan halaman | beranda (webcam realtime) + panduan gerakan |
+| Halaman yang TIDAK ditampilkan | `/evaluasi`, `/analisis`, seluruh `/uji/*` |
+| Auto deploy | aktif (setiap push ke `main`) |
+
+### Identitas artefak (JANGAN diganti)
+
+| Berkas | SHA256 |
+|---|---|
+| `models/model.h5` | `290233ec1de27d91cb8a1c0851214f2c…` |
+| `models/scaler.pkl` | `f942511ad59563ed2ac2406e95d64f52…` |
+| `models/class_names.pkl` | `83f5721254e1faf6b7ce25bc71c1f8eb…` |
+
+Model ini adalah **Model A** (LSTM 171.368 parameter, akurasi test dataset
+99,75%), sama persis dengan `eksperimen_fitur_wajah/hasil/model_A` pada proyek
+lokal. Bukan model `model/bisindo_model.h5` yang dipakai `app.py` lama.
 
 ---
 
@@ -136,9 +165,11 @@ tidak ada di paket ini.
 ## 8. Batas yang perlu diketahui
 
 - RAM proses diukur **± 466 MB saat diam** dan **± 660 MB** saat 4 klien
-  mengirim frame. Paket Render gratis hanya 512 MB, jadi jalankan dengan
-  `BISINDO_MAX_SESSIONS=1` atau pakai paket berbayar. Lihat
-  `deployment_audit.md`.
+  mengirim frame. Karena paket Free hanya 512 MB, deployment memakai paket
+  **Starter (2 GB)**. Batas sesi dipertahankan **`BISINDO_MAX_SESSIONS=2`**
+  sampai kapasitas server Render benar-benar diuji; angka 2 sudah terbukti
+  aman, sedangkan 4 belum diuji di lingkungan Render. Setelah uji kapasitas,
+  nilai ini dapat dinaikkan. Lihat `deployment_audit.md`.
 - TTS memakai layanan Microsoft Edge TTS, sehingga server butuh akses
   internet keluar. Bila gagal, endpoint mengembalikan 503.
 - Cache TTS ada di disk sementara container dan hilang saat restart.
