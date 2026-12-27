@@ -53,10 +53,17 @@
           <p class="ph-title">Kamera belum aktif</p>
           <p class="ph-text">Tekan <strong>Mulai Kamera</strong> untuk memulai</p>
         </div>
+
+        <!-- Hitung mundur sebelum frame dikirim -->
+        <div class="countdown hidden" id="countdown" aria-live="polite">
+          <span class="countdown-num" id="countdownNum">3</span>
+          <span class="countdown-label">Bersiap… gerakan dimulai setelah hitung mundur</span>
+        </div>
       </div>
 
       <div class="cam-controls">
         <button class="btn btn-primary" id="btnStart">▶ Mulai Kamera</button>
+        <button class="btn btn-danger" id="btnRecord" disabled title="Reset buffer, hitung mundur 3 detik, lalu rekam satu gerakan">● Rekam Gerakan</button>
         <button class="btn btn-danger hidden" id="btnStop">■ Berhenti</button>
         <button class="btn btn-secondary" id="btnReset" title="Reset buffer prediksi">↺ Reset</button>
       </div>

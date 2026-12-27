@@ -265,6 +265,35 @@ h1, h2, h3 { line-height: 1.25; }
 }
 .video-placeholder.hidden { display: none; }
 
+/* ── Hitung mundur sebelum frame dikirim ── */
+.countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background: rgba(0, 0, 0, 0.45);
+  text-align: center;
+  padding: 1rem;
+  pointer-events: none;
+}
+.countdown.hidden { display: none; }
+.countdown-num {
+  font-size: clamp(3.5rem, 14vw, 7rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
+}
+.countdown-label {
+  font-size: 0.9rem;
+  color: #f1f5f9;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
 .ph-icon {
   font-size: 2rem;
   opacity: 0.75;
