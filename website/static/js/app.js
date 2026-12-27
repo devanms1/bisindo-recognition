@@ -23,6 +23,9 @@
 const WS_PROTOCOL     = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const WS_URL          = `${WS_PROTOCOL}//${location.host}/ws`;
 const CAPTURE_FPS     = 10;       // frame per detik yang dikirim ke backend
+const COUNTDOWN_SEC   = 3;        // hitung mundur sebelum frame mulai dikirim
+const REC_MAX_FRAMES  = 150;      // batas aman: 15 detik kirim per sesi rekam
+const REC_NO_HAND_MAX = 40;       // batas: 4 detik tanpa tangan → rekam dihentikan
 const CAPTURE_WIDTH   = 640;      // lebar frame kiriman (= MP_MIN_WIDTH backend)
 const CAPTURE_HEIGHT  = 480;      // tinggi tetap: rasio 4:3, sama dengan data latih
 const LETTERBOX_BG    = 'rgb(114,114,114)'; // isi area kosong letterbox
@@ -58,6 +61,12 @@ let captureInterval = null;
 let captureCanvas   = null;   // offscreen canvas untuk encoding JPEG
 let captureCtx      = null;
 
+// Fase perekaman: 'idle' (kamera saja) → 'countdown' → 'sending' → 'idle'
+let recPhase       = 'idle';
+let sentFrames     = 0;       // frame terkirim pada sesi rekam berjalan
+let sawCollecting  = false;   // backend pernah masuk state COLLECTING?
+let countdownSeq   = 0;       // penanda agar hitung mundur lama tidak berjalan terus
+
 // Hasil terbaru dari backend
 let lastPred        = '';
 let lastConf        = 0;
@@ -76,6 +85,9 @@ const lmCtx          = lmCanvas.getContext('2d');
 const videoMsg       = document.getElementById('videoMsg');
 const btnStart       = document.getElementById('btnStart');
 const btnStop        = document.getElementById('btnStop');
+const btnRecord      = document.getElementById('btnRecord');
+const countdownEl    = document.getElementById('countdown');
+const countdownNum   = document.getElementById('countdownNum');
 const wsDot          = document.getElementById('wsDot');
 const wsDotSmall     = document.getElementById('wsDotSmall');
 const wsLabel        = document.getElementById('wsLabel');
@@ -147,6 +159,7 @@ function sendWS(obj) {
 // ─── Camera ──────────────────────────────────────────────────────────────────
 async function startCamera() {
   btnStart.disabled = true;
+  btnRecord.disabled = true;
 
   try {
     videoStream = await navigator.mediaDevices.getUserMedia({
@@ -173,8 +186,10 @@ async function startCamera() {
     setCamState(true);
     applyVideoAspect();
 
-    // Mulai capture loop
-    captureInterval = setInterval(captureAndSend, 1000 / CAPTURE_FPS);
+    // Kamera saja: frame BELUM dikirim. Pengiriman dimulai oleh tombol Rekam Gerakan.
+    recPhase = 'idle';
+    btnRecord.disabled = false;
+    predHint.textContent = 'Kamera aktif. Tekan Rekam Gerakan saat siap.';
 
   } catch (err) {
     let msg = 'Tidak dapat mengakses kamera.';
@@ -205,6 +220,7 @@ async function startCamera() {
                        + '<p class="ph-title">Kamera tidak tersedia</p>'
                        + '<p class="ph-text ph-error">' + msg.replace(/\n/g, '<br>') + '</p>';
     setCamState(false, true);
+    btnRecord.disabled = true;
     console.error('[Camera Error]', err.name, err.message);
   } finally {
     btnStart.disabled = false;
@@ -212,7 +228,10 @@ async function startCamera() {
 }
 
 function stopCamera() {
+  cancelCountdown();
   if (captureInterval) { clearInterval(captureInterval); captureInterval = null; }
+  recPhase = 'idle';
+  if (btnRecord) btnRecord.disabled = true;
   if (videoStream)     { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
   videoEl.srcObject = null;
 
@@ -289,6 +308,7 @@ function syncCaptureCanvas() {
 }
 
 function captureAndSend() {
+  if (recPhase !== 'sending') return;          // hanya kirim saat fase rekam
   if (!videoEl.videoWidth || !videoEl.videoHeight) return;
   if (!ws || ws.readyState !== WebSocket.OPEN) return;
 
@@ -312,6 +332,73 @@ function captureAndSend() {
   captureCtx.drawImage(videoEl, dx, dy, dw, dh);
   const b64 = captureCanvas.toDataURL('image/jpeg', JPEG_QUALITY);
   sendWS({ type: 'frame', data: b64 });
+  sentFrames += 1;
+}
+
+// ─── Perekaman satu gerakan (hitung mundur → kirim frame) ────────────────────
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function showCountdown(n) {
+  if (!countdownEl) return;
+  countdownNum.textContent = String(n);
+  countdownEl.classList.remove('hidden');
+}
+
+function hideCountdown() {
+  if (countdownEl) countdownEl.classList.add('hidden');
+}
+
+function cancelCountdown() {
+  countdownSeq += 1;          // membatalkan loop hitung mundur yang sedang jalan
+  hideCountdown();
+}
+
+function stopSending() {
+  if (captureInterval) { clearInterval(captureInterval); captureInterval = null; }
+  recPhase = 'idle';
+  if (btnRecord) btnRecord.disabled = !videoStream;
+}
+
+async function startRecording() {
+  if (!videoStream || recPhase !== 'idle') return;
+
+  btnRecord.disabled = true;
+  recPhase = 'countdown';
+  const mySeq = ++countdownSeq;
+
+  // 1) Reset buffer backend + tampilan sebelum hitung mundur
+  resetSession();
+  predHint.textContent = 'Bersiap… gerakan dimulai setelah hitung mundur.';
+
+  // 2) Hitung mundur 3-2-1
+  for (let n = COUNTDOWN_SEC; n >= 1; n--) {
+    showCountdown(n);
+    await sleep(1000);
+    if (countdownSeq !== mySeq) { hideCountdown(); return; }   // dibatalkan
+  }
+  hideCountdown();
+
+  // 3) Mulai kirim frame
+  sentFrames    = 0;
+  sawCollecting = false;
+  recPhase      = 'sending';
+  predHint.textContent = 'Merekam gerakan… tahan hingga selesai.';
+  captureInterval = setInterval(captureAndSend, 1000 / CAPTURE_FPS);
+}
+
+// Pesan singkat hasil akhir sesi rekam
+function describeResult(r) {
+  if (r.pred) return 'Gerakan berhasil dikenali';
+  const reason = r.reason || '';
+  if (reason.indexOf('Confidence') >= 0 || reason.indexOf('tidak ditampilkan') >= 0)
+    return 'Gerakan tidak dikenali (keyakinan rendah). Tekan Rekam Gerakan untuk mencoba lagi.';
+  if (reason.indexOf('Prediksi gagal') >= 0)
+    return 'Prediksi gagal diproses. Tekan Rekam Gerakan untuk mencoba lagi.';
+  if (reason.indexOf('Tangan hilang') >= 0)
+    return 'Tangan hilang terlalu cepat. Tekan Rekam Gerakan untuk mencoba lagi.';
+  return 'Rekaman selesai tanpa hasil. Tekan Rekam Gerakan untuk mencoba lagi.';
 }
 
 function resetSession() {
@@ -373,6 +460,28 @@ function handleResult(r) {
   // ── Landmark
   if (r.lms) {
     drawLandmarks(r.lms, r.fw, r.fh);
+  }
+
+  // ── Akhir sesi rekam: berhenti mengirim sampai tombol ditekan lagi
+  if (recPhase === 'sending') {
+    if (r.state === 'COLLECTING') sawCollecting = true;
+
+    const selesai = (r.state === 'COOLDOWN')                       // prediksi selesai (diterima / ditolak)
+                 || (sawCollecting && r.state === 'IDLE');         // tangan hilang terlalu awal → buffer direset
+
+    if (selesai) {
+      const hint = describeResult(r);
+      if (!r.pred) updatePredictionDisplay('—', null, hint);
+      else predHint.textContent = hint;
+      stopSending();
+    } else if (!sawCollecting && sentFrames >= REC_NO_HAND_MAX) {
+      updatePredictionDisplay('—', null,
+        'Tangan tidak terdeteksi. Tekan Rekam Gerakan untuk mencoba lagi.');
+      stopSending();
+    } else if (sentFrames >= REC_MAX_FRAMES) {
+      stopSending();
+      predHint.textContent = 'Batas waktu rekam habis. Tekan Rekam Gerakan untuk mencoba lagi.';
+    }
   }
 
 }
@@ -590,7 +699,12 @@ btnToggleDebug.addEventListener('click', () => setDebug(debugBody.hidden));
 // ─── Tombol kamera ───────────────────────────────────────────────────────────
 btnStart.addEventListener('click', startCamera);
 btnStop.addEventListener('click', stopCamera);
-document.getElementById('btnReset').addEventListener('click', resetSession);
+if (btnRecord) btnRecord.addEventListener('click', startRecording);
+document.getElementById('btnReset').addEventListener('click', () => {
+  cancelCountdown();
+  stopSending();
+  resetSession();
+});
 document.getElementById('btnClearHistory').addEventListener('click', clearHistory);
 
 // ─── Responsive canvas resize ─────────────────────────────────────────────────

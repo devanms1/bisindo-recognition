@@ -94,7 +94,7 @@ HAND_STREAK_START = 5
 COOLDOWN_FRAMES   = 50
 
 # Segmentasi gerakan (potong_window30). Dimatikan lewat BISINDO_SEGMENTASI=0.
-SEGMENTASI_AKTIF   = os.environ.get('BISINDO_SEGMENTASI', '1').strip() != '0'
+SEGMENTASI_AKTIF   = os.environ.get('BISINDO_SEGMENTASI', '0').strip() != '0'
 SEG_JENDELA_GERAK  = 5
 SEG_AMBANG_MIN     = 0.08
 SEG_AMBANG_RELATIF = 0.25
@@ -265,6 +265,7 @@ def _make_session(holistic_instance):
         'hand_flags':  [],
         'prev_ref':    None,
         'prev_scale':  None,
+        'pre_frames':  [],
         'hand_streak': 0,
         'no_hand_cnt': 0,
         'cooldown':    0,
@@ -282,6 +283,7 @@ def _reset_session(sess):
         'hand_flags':  [],
         'prev_ref':    None,
         'prev_scale':  None,
+        'pre_frames':  [],
         'hand_streak': 0,
         'no_hand_cnt': 0,
         'cooldown':    0,
@@ -503,9 +505,11 @@ def _process_frame(frame_bytes: bytes, sess: dict) -> dict:
 
     if state == STATE_IDLE:
         sess['hand_streak'] = sess['hand_streak'] + 1 if hands else 0
+        # Simpan frame awal gerakan supaya tidak terbuang
+        sess['pre_frames'] = sess.get('pre_frames', []) + [kp] if hands else []
         if sess['hand_streak'] >= HAND_STREAK_START:
-            sess['all_frames']  = []
-            sess['hand_flags']  = []
+            sess['all_frames']  = sess.pop('pre_frames')
+            sess['hand_flags']  = [True] * len(sess['all_frames'])
             sess['hand_streak'] = 0
             sess['no_hand_cnt'] = 0
             sess['state']       = STATE_COLLECTING
@@ -884,6 +888,7 @@ async def websocket_endpoint(websocket: WebSocket):
 # =============================================================================
 # ENTRY POINT
 # =============================================================================
+
 
 if __name__ == "__main__":
     import uvicorn
